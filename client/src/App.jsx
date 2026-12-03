@@ -242,8 +242,8 @@ function JobDetails({ user }) {
 
 function Login({ onLogin }) {
   const [form, setForm] = useState({
-    email: "demo@example.com",
-    password: "Password123",
+    email: "",
+    password: "",
   });
 
   const [error, setError] = useState("");
@@ -279,6 +279,7 @@ function Login({ onLogin }) {
 
         <input
           className="input"
+          type="email"
           value={form.email}
           onChange={(e) =>
             setForm({
@@ -291,6 +292,7 @@ function Login({ onLogin }) {
 
         <input
           className="input"
+          type="password"
           value={form.password}
           onChange={(e) =>
             setForm({
@@ -299,7 +301,6 @@ function Login({ onLogin }) {
             })
           }
           placeholder="Password"
-          type="password"
         />
 
         <button className="primary">
