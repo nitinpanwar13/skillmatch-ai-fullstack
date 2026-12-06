@@ -32,7 +32,7 @@ import {
 } from "lucide-react";
 
 import toast, { Toaster } from "react-hot-toast";
-import { api, API_URL } from "./lib/api";
+import { api } from "./lib/api";
 
 function ProtectedRoute({ user, children, admin = false }) {
   if (!user) return <Navigate to="/login" replace />;
@@ -775,13 +775,31 @@ function Profile() {
     }
   };
 
-  if (loading) return <div className="empty-state">Loading profile...</div>;
+  const openResume = async () => {
+    // Open a blank tab immediately so the browser does not block the new tab
+    // while the authenticated API request is running.
+    const resumeWindow = window.open("about:blank", "_blank");
 
-  const resumeUrl = profile.resume?.url
-    ? profile.resume.url.startsWith("http")
-      ? profile.resume.url
-      : `${API_URL.replace(/\/api$/, "")}${profile.resume.url}`
-    : "";
+    if (!resumeWindow) {
+      toast.error("Please allow pop-ups to view your resume.");
+      return;
+    }
+
+    try {
+      const data = await api("/profile/resume/access");
+
+      if (!data?.url) {
+        throw new Error("Resume link could not be generated.");
+      }
+
+      resumeWindow.location.href = data.url;
+    } catch (error) {
+      resumeWindow.close();
+      toast.error(error.message || "Unable to open resume.");
+    }
+  };
+
+  if (loading) return <div className="empty-state">Loading profile...</div>;
 
   return (
     <main className="page-container narrow-container">
@@ -829,10 +847,15 @@ function Profile() {
           {uploading ? "Uploading..." : "Upload resume"}
         </button>
 
-        {resumeUrl && (
-          <a href={resumeUrl} target="_blank" rel="noreferrer" className="back-link">
+        {profile.resume?.publicId && (
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={openResume}
+          >
+            <FileText size={16} />
             View current resume: {profile.resume.name || "Open PDF"}
-          </a>
+          </button>
         )}
       </section>
     </main>
