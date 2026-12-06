@@ -776,15 +776,6 @@ function Profile() {
   };
 
   const openResume = async () => {
-    // Open a blank tab immediately so the browser does not block the new tab
-    // while the authenticated API request is running.
-    const resumeWindow = window.open("about:blank", "_blank");
-
-    if (!resumeWindow) {
-      toast.error("Please allow pop-ups to view your resume.");
-      return;
-    }
-
     try {
       const data = await api("/profile/resume/access");
 
@@ -792,9 +783,9 @@ function Profile() {
         throw new Error("Resume link could not be generated.");
       }
 
-      resumeWindow.location.href = data.url;
+      // Open the PDF in the current tab to avoid browser popup blocking.
+      window.location.href = data.url;
     } catch (error) {
-      resumeWindow.close();
       toast.error(error.message || "Unable to open resume.");
     }
   };
