@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 const schema = new mongoose.Schema(
@@ -5,6 +6,8 @@ const schema = new mongoose.Schema(
     name: {
       type: String,
       required: true,
+      trim: true,
+      maxlength: 100,
     },
 
     email: {
@@ -12,11 +15,44 @@ const schema = new mongoose.Schema(
       required: true,
       unique: true,
       lowercase: true,
+      trim: true,
+      match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
     },
 
     password: {
       type: String,
       required: true,
+      select: false,
+    },
+
+    role: {
+      type: String,
+      enum: ["user", "admin"],
+      default: "user",
+    },
+
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+
+    headline: {
+      type: String,
+      default: "",
+      trim: true,
+      maxlength: 160,
+    },
+
+    phone: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+
+    location: {
+      type: String,
+      default: "",
+      trim: true,
     },
 
     skills: {
@@ -40,6 +76,10 @@ const schema = new mongoose.Schema(
         default: "",
       },
       url: {
+        type: String,
+        default: "",
+      },
+      publicId: {
         type: String,
         default: "",
       },
